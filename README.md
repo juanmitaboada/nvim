@@ -6,6 +6,9 @@ Telescope, with a Python-first workflow (basedpyright + Ruff + mypy) and GitHub
 Copilot integrated for AI assistance. It keeps the muscle memory of a classic
 Vim setup (Enter to jump to a definition, `<C-p>` to open files, `F3`/`F4` for
 the outline and the file tree) while giving you a modern IDE-like experience.
+Functions that grow too complex get a colour-coded grade in the sign column
+(cognitive complexity for Python, cyclomatic for C/C++), so you notice before
+they need a rewrite — see [Complexity grades](#complexity-grades-in-the-sign-column).
 
 ## Screenshots
 
@@ -62,6 +65,9 @@ reported each one.
 - **ripgrep** — Telescope live grep.
 - **fd** — Telescope file finding (on Debian/Ubuntu the binary is `fdfind`; the
   install script bridges it to `fd`).
+- **pipx** — installs `complexipy` and `lizard` for the complexity signs (neither
+  is packaged in Debian/Ubuntu nor in Mason). The install script takes care of
+  both.
 - **A Nerd Font** — for the icons in the statusline, file tree and outline.
   Install one (e.g. *FiraCode Nerd Font*) and select it in your terminal.
 
@@ -163,6 +169,7 @@ few more in the config files.
 | `]d` / `[d`         | Next / previous diagnostic                                | LSP          |
 | `<leader>e`         | Show the diagnostic under the cursor in a float           | LSP          |
 | `<leader>m`         | Run mypy on the current buffer (results to quickfix)      | mypy.lua     |
+| `:ComplexityToggle` | Show / hide the complexity grades in the sign column      | complexity.lua |
 | `<leader>gs`        | Git status                                                 | fugitive     |
 | `<leader>gb`        | Git blame                                                  | fugitive     |
 | `<leader>gd`        | Git diff (split)                                           | fugitive     |
@@ -256,6 +263,38 @@ running everywhere:
 - **mypy** never runs automatically. Run it on demand with `<leader>m` (or the
   `:Mypy` command) on the current Python buffer; results land in the quickfix
   list, where `Enter` jumps to each error.
+
+## Complexity grades in the sign column
+
+Every function graded B or worse gets a letter in the sign column, on the
+line where it starts, coloured by how complex it is (B green, C/D yellow,
+E/F red). Grade A is not shown: a simple function needs no marker. The
+grade is recomputed from the buffer contents when the file is opened and on
+every save, asynchronously.
+
+| Filetype    | Tool                                                   | Metric     | A   | B    | C     | D     | E     | F    |
+|:------------|:-------------------------------------------------------|:-----------|:---:|:----:|:-----:|:-----:|:-----:|:----:|
+| Python      | [complexipy](https://github.com/rohaquinlop/complexipy) | cognitive  | ≤5  | ≤10  | ≤15   | ≤25   | —     | >25  |
+| C / C++     | [lizard](https://github.com/terryyin/lizard)            | cyclomatic | ≤5  | ≤10  | ≤20   | ≤30   | ≤40   | >40  |
+
+- Cognitive complexity penalises nesting, so it tracks how hard a function is
+  to *read*; cyclomatic complexity counts independent paths (how many tests
+  full branch coverage needs).
+- Complexipy anchors the grade on the first decorator when there is one, and
+  nested functions count towards their parent. Lizard lists nested functions
+  on their own.
+- The grades are not diagnostics: they don't show up in `]d` / `[d` or the
+  quickfix list, and they have the lowest sign priority, so a git or
+  diagnostic sign on the same line hides them.
+- The tools are looked up in the project's virtualenv first, then in Mason,
+  then on `$PATH` / pipx's bin dir. Install them once with
+  `pipx install complexipy` and `pipx install lizard`; if one is missing you
+  get a single warning per session and nothing else happens.
+- `:ComplexityToggle` switches the feature off / on for the session.
+- To show grade A too (or hide B), change `MIN_GRADE` at the top of
+  `lua/commands/complexity.lua`.
+- Colours link to `DiagnosticOk` / `DiagnosticWarn` / `DiagnosticError`;
+  override the `ComplexityA` … `ComplexityF` highlight groups to change them.
 
 ## Plugins in use
 

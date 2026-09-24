@@ -8,7 +8,8 @@
 #      means the whole sudo/apt phase is skipped,
 #   2. checks the Neovim version (unokai + native LSP need >= 0.11.3),
 #   3. links this repo into ~/.config/nvim (backing up anything already there),
-#   4. pre-installs plugins and reminds you of the remaining first-run steps.
+#   4. installs the complexity analysers (complexipy, lizard) with pipx,
+#   5. pre-installs plugins and reminds you of the remaining first-run steps.
 #
 # It is sudo-optional. If something needs installing but you can't escalate
 # (no sudo, or you're not a sudoer), the script prints the exact commands an
@@ -90,7 +91,8 @@ NVIM_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 #   ripgrep       : Telescope live_grep
 #   fd-find       : Telescope find_files (ships as 'fdfind' on Debian/Ubuntu)
 #   unzip/curl    : Mason downloads, misc
-HELPER_PKGS=(git make gcc nodejs npm ripgrep fd-find unzip curl)
+#   pipx          : complexipy + lizard (complexity signs), not in Mason
+HELPER_PKGS=(git make gcc nodejs npm ripgrep fd-find unzip curl pipx)
 
 MISSING_PKGS=()
 for pkg in "${HELPER_PKGS[@]}"; do
@@ -175,6 +177,7 @@ if [ "${#STILL_MISSING[@]}" -gt 0 ]; then
     warn "Neovim itself is fine, so the rest of the setup can still run."
     warn "The missing packages only gate some features:"
     warn "  ripgrep/fd-find -> Telescope search · nodejs/npm -> Copilot · gcc/make -> native builds"
+    warn "  pipx -> complexity signs (complexipy, lizard)"
     echo
     if [ -t 0 ]; then
         read -r -p ":: Finish configuring the rest now (config link + plugin sync)? [y/N] " reply
@@ -265,13 +268,30 @@ else
     printf '        return { copilot = true, wakatime = true }\n'
 fi
 
-# ---- 7. pre-install plugins (best effort) --------------------------------
+# ---- 7. complexity analysers (best effort) -------------------------------
+# lua/commands/complexity.lua needs complexipy (Python) and lizard (C/C++).
+# Neither is packaged in Debian/Ubuntu nor in Mason, so pipx installs each
+# into its own venv. Skipped when already on PATH or in pipx's bin dir.
+PIPX_BIN="${PIPX_BIN_DIR:-$HOME/.local/bin}"
+for tool in complexipy lizard; do
+    if command -v "$tool" >/dev/null 2>&1 || [ -x "$PIPX_BIN/$tool" ]; then
+        info "$tool already installed."
+    elif ! command -v pipx >/dev/null 2>&1; then
+        warn "pipx not found — skipping $tool (complexity signs stay off for it)."
+    elif pipx install "$tool" >/dev/null 2>&1; then
+        info "Installed $tool with pipx."
+    else
+        warn "pipx install $tool failed — run it by hand to see why."
+    fi
+done
+
+# ---- 8. pre-install plugins (best effort) --------------------------------
 info "Pre-installing plugins headlessly (lazy sync)…"
 if ! nvim --headless "+Lazy! sync" +qa 2>/dev/null; then
     warn "Headless plugin sync skipped — it will run on first launch instead."
 fi
 
-# ---- 8. done --------------------------------------------------------------
+# ---- 9. done --------------------------------------------------------------
 info "Bootstrap complete."
 cat <<'EOF'
 

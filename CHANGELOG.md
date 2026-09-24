@@ -3,6 +3,20 @@
 All notable changes to this configuration are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 1.2.0 — Complexity grades in the sign column — 2026-09-24
+
+### Added
+
+- **Complexity grades in the sign column** (`lua/commands/complexity.lua`).
+  Each function graded B–F gets a colour-coded letter on its first line
+  (grade A is hidden; `MIN_GRADE` sets the cut-off):
+  cognitive complexity via complexipy for Python, cyclomatic complexity via
+  lizard for C/C++. Runs asynchronously on the buffer contents when a file
+  is opened and on save; `:ComplexityToggle` switches it off / on. Replaces
+  the vim-radon markers from the old Vim setup.
+- `install-neovim.sh` installs `pipx` with the other helper packages and uses
+  it to install `complexipy` and `lizard` (best effort, non-fatal).
+
 ## 1.1.2 — Fix sidebar toggles & <C-space> crash — 2026-07-16
 
 ### Fixed
