@@ -3,6 +3,19 @@
 All notable changes to this configuration are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 1.3.0 - Remove WakaTime - 2026-12-19
+
+> **Heads-up for upgraders:** WakaTime support is gone. A leftover
+> `wakatime = true` in `lua/local.lua` is harmless (nothing reads it any more)
+> and can be deleted. Run `:Lazy clean` to remove the `vim-wakatime` plugin
+> from disk.
+
+### Removed
+
+- **WakaTime** (`vim-wakatime`) and its `wakatime` flag in `lua/features.lua`.
+  Copilot is now the only optional feature; `install-neovim.sh` and the
+  README's "Optional features (Copilot)" section cover Copilot alone.
+
 ## 1.2.0 — Complexity grades in the sign column — 2026-09-24
 
 ### Added

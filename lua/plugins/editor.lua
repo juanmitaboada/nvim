@@ -3,8 +3,6 @@
 -- Navigation and general UI tools:
 -- Telescope, nvim-tree, aerial, lualine, gitsigns, fugitive, which-key.
 
-local features = require("features")
-
 return {
 
     -- ============================================================
@@ -178,30 +176,6 @@ return {
                 preset = "modern",
             })
         end,
-    },
-
-    -- ============================================================
-    -- WAKATIME — automatic coding-time tracking (wakatime.com)
-    --
-    -- Loaded eagerly (lazy = false). Reason: vim-wakatime is a Vimscript
-    -- plugin that hooks the global editing autocmds (BufEnter, CursorMoved,
-    -- InsertEnter, buffer writes) to detect activity. With any lazy-loading
-    -- trigger (event/cmd/keys) those hooks are not installed until the trigger
-    -- fires, so the time goes untracked -- which is exactly why :WakaTimeToday
-    -- did not exist and nothing reached the dashboard.
-    --
-    -- No config is needed here: it reuses the shared ~/.wakatime.cfg (API key)
-    -- and the ~/.wakatime/wakatime-cli binary already set up for classic Vim.
-    -- After :Lazy sync, verify with :WakaTimeToday.
-    --
-    -- OPTIONAL and OFF by default (see lua/features.lua): a fresh checkout, or
-    -- a machine that is not mine, never loads or phones WakaTime home. Opt in
-    -- per machine via the git-ignored lua/local.lua ({ wakatime = true }).
-    -- ============================================================
-    {
-        "wakatime/vim-wakatime",
-        enabled = features.wakatime,
-        lazy = false,
     },
 
     -- Colorscheme is the builtin `unokai`, set in init.lua (needs Neovim 0.11+).

@@ -218,10 +218,10 @@ else
     ln -s "$REPO_DIR" "$NVIM_CONFIG"
 fi
 
-# ---- 6. optional per-machine features (Copilot, WakaTime) ----------------
-# Copilot and WakaTime are OFF by default (see lua/features.lua). A machine
+# ---- 6. optional per-machine features (Copilot) --------------------------
+# Copilot is OFF by default (see lua/features.lua). A machine
 # opts in with a git-ignored lua/local.lua. Offer to create it now, before the
-# sync, so that if you enable them the plugin sync below already pulls them in.
+# sync, so that if you enable it the plugin sync below already pulls it in.
 # Written into the repo dir (NVIM_CONFIG is just a symlink to it).
 LOCAL_LUA="$REPO_DIR/lua/local.lua"
 COPILOT_ENABLED=0
@@ -232,7 +232,6 @@ write_local_lua() {
 -- in lua/features.lua (everything OFF).
 return {
     copilot = true,
-    wakatime = true,
 }
 EOF
 }
@@ -248,24 +247,23 @@ elif [ -t 0 ]; then
     echo
     info "Optional features are OFF by default on a fresh checkout:"
     info "  • GitHub Copilot — inline suggestions + Copilot Chat (needs a Copilot subscription)"
-    info "  • WakaTime       — coding-time tracking (needs a WakaTime account + ~/.wakatime.cfg)"
-    read -r -p ":: Enable them on THIS machine? [y/N] " reply
+    read -r -p ":: Enable it on THIS machine? [y/N] " reply
     case "$reply" in
         [yY]|[yY][eE][sS])
             write_local_lua
             COPILOT_ENABLED=1
-            info "Wrote lua/local.lua — Copilot and WakaTime enabled here."
-            info "  (edit that file to turn either one back off)"
+            info "Wrote lua/local.lua: Copilot enabled here."
+            info "  (edit that file to turn it back off)"
             ;;
         *)
             info "Leaving optional features OFF. Enable later by creating lua/local.lua with:"
-            printf '        return { copilot = true, wakatime = true }\n'
+            printf '        return { copilot = true }\n'
             ;;
     esac
 else
-    warn "Optional features (Copilot, WakaTime) are OFF by default."
+    warn "Optional feature (Copilot) is OFF by default."
     warn "Enable on this machine by creating lua/local.lua with:"
-    printf '        return { copilot = true, wakatime = true }\n'
+    printf '        return { copilot = true }\n'
 fi
 
 # ---- 7. complexity analysers (best effort) -------------------------------

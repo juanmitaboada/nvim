@@ -61,7 +61,7 @@ reported each one.
   sudo). The install script checks this for you.
 - **git**, **make**, **gcc** — to clone plugins and build `telescope-fzf-native`.
 - **Node.js + npm** — *only* if you enable GitHub Copilot (an optional feature,
-  off by default — see [Optional features](#optional-features-copilot--wakatime)).
+  off by default, see [Optional features](#optional-features-copilot)).
 - **ripgrep** — Telescope live grep.
 - **fd** — Telescope file finding (on Debian/Ubuntu the binary is `fdfind`; the
   install script bridges it to `fd`).
@@ -117,8 +117,8 @@ Then:
 2. Run the bootstrap script. On Debian/Ubuntu it installs any *missing* system
    packages (nothing to install → it skips apt/sudo entirely), checks your
    Neovim version, links the repo into place, and pre-syncs the plugins. It
-   also asks whether to enable the optional features (Copilot, WakaTime) on
-   this machine — see [Optional features](#optional-features-copilot--wakatime):
+   also asks whether to enable the optional Copilot feature on
+   this machine (see [Optional features](#optional-features-copilot)):
 
    `~/.config/nvim/install-neovim.sh`
 
@@ -194,14 +194,13 @@ Python, for example, type a trigger such as `def`, `class`, `for`, `while`,
 `with`, `try` or `ifmain` and press `F2` to expand it, then use `<C-b>` / `<C-z>`
 to jump between the placeholders.
 
-## Optional features (Copilot & WakaTime)
+## Optional features (Copilot)
 
-Two plugins are tied to personal accounts, so they are **off by default** and
-never load on a fresh checkout, a server, or anyone else's machine:
+Copilot is tied to a personal account, so it is **off by default** and
+never loads on a fresh checkout, a server, or anyone else's machine:
 
 - **GitHub Copilot** (`copilot.vim` + `CopilotChat.nvim`) — needs a Copilot
   subscription, and Node.js + npm.
-- **WakaTime** (`vim-wakatime`) — needs a WakaTime account and `~/.wakatime.cfg`.
 
 The defaults live in `lua/features.lua`. A machine opts in by dropping a
 git-ignored `local.lua` next to it — that is, at `lua/local.lua` inside your
@@ -211,7 +210,6 @@ config dir (usually **`~/.config/nvim/lua/local.lua`**) — which overrides them
 -- ~/.config/nvim/lua/local.lua  (not committed)
 return {
   copilot = true,
-  wakatime = true,
 }
 ```
 
@@ -224,8 +222,8 @@ The easiest way is to let the bootstrap script create it (answer *yes* when it
 asks). To do it by hand, or to change your mind later:
 
 ```sh
-# enable both on this machine
-echo 'return { copilot = true, wakatime = true }' > ~/.config/nvim/lua/local.lua
+# enable Copilot on this machine
+echo 'return { copilot = true }' > ~/.config/nvim/lua/local.lua
 ```
 
 Then run `:Lazy sync` (or restart Neovim) to pull the plugins in — or delete the
@@ -234,7 +232,7 @@ everything else is shared.
 
 ## AI assistance (Copilot)
 
-> Copilot is an [optional feature](#optional-features-copilot--wakatime), off by
+> Copilot is an [optional feature](#optional-features-copilot), off by
 > default. The rest of this section applies once you've enabled it via
 > `lua/local.lua`.
 
@@ -329,7 +327,6 @@ every save, asynchronously.
 | [vim-repeat](https://github.com/tpope/vim-repeat) | Makes `.` repeat supported plugin maps |
 | [vim-unimpaired](https://github.com/tpope/vim-unimpaired) | Handy bracket mappings (`[`, `]`) |
 | [which-key.nvim](https://github.com/folke/which-key.nvim) | Popup that shows the available keybindings |
-| [vim-wakatime](https://github.com/wakatime/vim-wakatime) | Automatic coding-time tracking (wakatime.com) *(optional, off by default)* |
 
 ## Language servers and tools
 
